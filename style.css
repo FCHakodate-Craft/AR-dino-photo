@@ -12,3 +12,16 @@ button, .button { display: inline-grid; place-items: center; box-sizing: border-
 fieldset { margin: 1rem 0; text-align: left; border: 1px solid #9e795d; border-radius: .65rem; }
 label { display: block; margin: .4rem 0; }
 input { display: block; box-sizing: border-box; width: 100%; font: inherit; }
+
+[data-page="index"] main { max-width: 50rem; padding-top: 1rem; }
+[data-page="index"] h1 { font-size: clamp(1.45rem, 4vw, 2.4rem); margin: .35rem 0 1rem; }
+[data-page="index"] main > p { margin: 0; }
+.grid .button { grid-template-rows: auto; gap: .4rem; padding: .45rem; }
+.dinosaur-image {
+  display: block;
+  width: 100%;
+  height: clamp(82px, 23vh, 185px);
+  object-fit: contain;
+  background: #fff4df;
+  border-radius: .45rem;
+}

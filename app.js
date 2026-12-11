@@ -18,7 +18,7 @@ function httpsUrl(value) {
 }
 
 function showMenu() {
-  main.innerHTML = '<p>AR恐竜フォトスポット</p><h1>いっしょに撮りたい<br>恐竜をえらぼう！</h1><nav class="grid"></nav>';
+  main.innerHTML = '<p>AR恐竜フォトスポット</p><h1>いっしょに写真を撮る<br>なかまをえらぼう！</h1><nav class="grid"></nav>';
   const links = readSettings().dinosaurs;
   if (!Array.isArray(links) || links.length !== 4) {
     main.querySelector("nav").remove();
@@ -31,8 +31,37 @@ function showMenu() {
     link.href = httpsUrl(dinosaur.url).href;
     link.rel = "noreferrer";
     link.className = "button";
-    link.textContent = dinosaur.name;
+    if (dinosaur.image?.startsWith("data:image/jpeg;base64,")) {
+      const image = document.createElement("img");
+      image.className = "dinosaur-image";
+      image.alt = "";
+      image.src = dinosaur.image;
+      link.append(image);
+    }
+    const name = document.createElement("span");
+    name.textContent = dinosaur.name;
+    link.append(name);
     nav.append(link);
+  }
+}
+
+async function resizeCardImage(file) {
+  const source = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    const scale = Math.min(1, 480 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff4df";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.78);
+  } finally {
+    URL.revokeObjectURL(source);
   }
 }
 
@@ -41,25 +70,48 @@ function showSetup() {
   const form = main.querySelector("form");
   const existing = readSettings();
   for (let index = 0; index < 4; index++) {
-    form.querySelector("#fields").insertAdjacentHTML("beforeend", `<fieldset><legend>恐竜 ${index + 1}</legend><label>表示名<input name="name${index}" maxlength="50" required autocomplete="off"></label><label>LESSAR URL<input name="url${index}" type="url" required autocomplete="off"></label></fieldset>`);
+    form.querySelector("#fields").insertAdjacentHTML("beforeend", `<fieldset><legend>恐竜 ${index + 1}</legend><label>表示名<input name="name${index}" maxlength="50" required autocomplete="off"></label><label>LESSAR URL<input name="url${index}" type="url" required autocomplete="off"></label><label>カードの画像<input name="image${index}" type="file" accept="image/png,image/jpeg,image/webp"></label><small id="image-state${index}"></small></fieldset>`);
     form.elements.namedItem(`name${index}`).value = existing.dinosaurs?.[index]?.name ?? "";
     form.elements.namedItem(`url${index}`).value = existing.dinosaurs?.[index]?.url ?? "";
+    form.querySelector(`#image-state${index}`).textContent = existing.dinosaurs?.[index]?.image
+      ? "画像登録済み。変更する場合は、新しい画像を選んでください。"
+      : "JPG・PNG・WebPを選べます。";
   }
   form.elements.project.value = existing.project ?? "";
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     const values = new FormData(form);
+    const status = form.querySelector("[role=status]");
+    const button = form.querySelector("button");
+    button.disabled = true;
+    status.textContent = "保存しています…";
     try {
-      const dinosaurs = Array.from({ length: 4 }, (_, index) => {
+      const dinosaurs = [];
+      for (let index = 0; index < 4; index++) {
         const name = values.get(`name${index}`).trim();
         if (!name) throw new Error("name");
-        return { name, url: httpsUrl(values.get(`url${index}`)).href };
-      });
+        const url = httpsUrl(values.get(`url${index}`)).href;
+        const file = values.get(`image${index}`);
+        let image = existing.dinosaurs?.[index]?.image;
+        if (file?.size) {
+          try {
+            image = await resizeCardImage(file);
+          } catch {
+            throw new Error(`恐竜 ${index + 1} の画像を開けませんでした。JPGかPNGを選び直してください。`);
+          }
+        }
+        dinosaurs.push({ name, url, image });
+      }
       const project = httpsUrl(values.get("project")).origin;
       localStorage.setItem(settingsKey, JSON.stringify({ dinosaurs, project }));
       location.replace(home.href);
-    } catch {
-      form.querySelector("[role=status]").textContent = "表示名とHTTPSのURLを確認してください。";
+    } catch (error) {
+      status.textContent = error.name === "QuotaExceededError"
+        ? "このSafariに設定を保存できませんでした。"
+        : error.message.startsWith("恐竜 ")
+          ? error.message
+          : "表示名とHTTPSのURLを確認してください。";
+      button.disabled = false;
     }
   });
 }
