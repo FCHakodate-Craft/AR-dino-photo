@@ -52,7 +52,6 @@ body[data-page="index"] {
 }
 [data-page="index"] .grid .button:active { background: #56311f; }
 [data-page="index"] :focus-visible { outline-color: #ffe19b; }
-[data-page="index"] .setup-link { margin-top: .7rem; }
 .exhibit-credit {
   align-self: flex-end;
   margin: 0 clamp(.75rem, 3vw, 1.7rem) max(.75rem, env(safe-area-inset-bottom));
@@ -100,3 +99,24 @@ body[data-page="index"] {
 .leaves i:nth-child(4) { --angle: 61deg; width: 74%; --lower: #315b3d; }
 .leaves i:nth-child(5) { --angle: 84deg; width: 70%; --upper: #5c7e4c; }
 .leaves i:nth-child(6) { --angle: 109deg; width: 64%; }
+
+.staff-link {
+  display: inline-block;
+  margin-inline-start: .65rem;
+  padding: .25rem .4rem;
+  color: #f5deaa;
+  text-underline-offset: .16em;
+}
+.staff-pin-form {
+  max-width: 16rem;
+  margin: 1rem auto 0;
+}
+.staff-pin-form a {
+  display: block;
+  margin-top: 1rem;
+  color: inherit;
+}
+.staff-pin-form [role="status"] {
+  min-height: 1.6em;
+  color: #8e361a;
+}

@@ -2,6 +2,7 @@ const main = document.querySelector("#main");
 const settingsKey = "dino-photo-settings-v1";
 const home = new URL("./index.html", location.href);
 const displaySeconds = 90;
+const staffPin = "6419";
 
 function readSettings() {
   try {
@@ -23,7 +24,6 @@ function showMenu() {
   if (!Array.isArray(links) || links.length !== 4) {
     main.querySelector("nav").remove();
     main.insertAdjacentHTML("beforeend", "<p>準備中です。スタッフにお声がけください。</p>");
-    main.insertAdjacentHTML("beforeend", '<p><a class="button setup-link" href="./setup.html">館内iPadの初期設定</a></p>');
     return;
   }
   const nav = main.querySelector("nav");
@@ -44,6 +44,32 @@ function showMenu() {
     link.append(name);
     nav.append(link);
   }
+}
+
+function showSetupLock() {
+  main.innerHTML = `
+    <h1>館内iPadの初期設定</h1>
+    <form class="staff-pin-form">
+      <label for="staff-pin">スタッフ用PIN</label>
+      <input id="staff-pin" type="password" inputmode="numeric"
+             autocomplete="off" pattern="[0-9]{4}" maxlength="4" required>
+      <p role="status"></p>
+      <button type="submit">設定を開く</button>
+      <a href="./index.html">選択画面へ戻る</a>
+    </form>
+  `;
+  const form = main.querySelector("form");
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const input = form.querySelector("#staff-pin");
+    if (input.value === staffPin) {
+      showSetup();
+      return;
+    }
+    form.querySelector("[role=status]").textContent = "PINが違います。";
+    input.value = "";
+    input.focus();
+  });
 }
 
 async function resizeCardImage(file) {
@@ -163,7 +189,12 @@ function showQr() {
 }
 
 switch (document.body.dataset.page) {
-  case "setup": showSetup(); break;
+  case "setup":
+    showSetupLock();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) showSetupLock();
+    });
+    break;
   case "qr": showQr(); break;
   default: showMenu();
 }
