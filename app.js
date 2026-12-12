@@ -23,7 +23,7 @@ function showMenu() {
   if (!Array.isArray(links) || links.length !== 4) {
     main.querySelector("nav").remove();
     main.insertAdjacentHTML("beforeend", "<p>準備中です。スタッフにお声がけください。</p>");
-    main.insertAdjacentHTML("beforeend", '<p><a class="button" href="./setup.html">館内iPadの初期設定</a></p>');
+    main.insertAdjacentHTML("beforeend", '<p><a class="button setup-link" href="./setup.html">館内iPadの初期設定</a></p>');
     return;
   }
   const nav = main.querySelector("nav");
@@ -57,7 +57,7 @@ async function resizeCardImage(file) {
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const context = canvas.getContext("2d");
-    context.fillStyle = "#B7C8B2";
+    context.fillStyle = "#fff4df";
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/jpeg", 0.78);
