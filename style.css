@@ -22,6 +22,6 @@ input { display: block; box-sizing: border-box; width: 100%; font: inherit; }
   width: 100%;
   height: clamp(82px, 23vh, 185px);
   object-fit: contain;
-  background: #fff4df;
+  background: #B7C8B2;
   border-radius: .45rem;
 }
