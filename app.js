@@ -23,6 +23,7 @@ function showMenu() {
   if (!Array.isArray(links) || links.length !== 4) {
     main.querySelector("nav").remove();
     main.insertAdjacentHTML("beforeend", "<p>準備中です。スタッフにお声がけください。</p>");
+    main.insertAdjacentHTML("beforeend", '<p><a class="button" href="./setup.html">館内iPadの初期設定</a></p>');
     return;
   }
   const nav = main.querySelector("nav");
